@@ -41,7 +41,7 @@ jobs:
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
-          name: tiptap-debug-apk
+          name: lasttap-debug-apk
           path: app/build/outputs/apk/debug/*.apk
 
       - name: Upload reports

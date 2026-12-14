@@ -5,7 +5,7 @@
 - Rebuilt around a pure-Kotlin core with unit tests for the agent loop, safety guard, privacy masking and request parsing.
 - New Jetpack Compose interface: big mic button, live progress for each app, results sorted by price, savings shown.
 - English and Hindi, for the screens, the voice and "yes / haan" confirmation.
-- Floating "Tip Tap is working · Stop" bubble over other apps.
+- Floating "LastTap is working · Stop" bubble over other apps.
 - Login, OTP and captcha screens are detected on the phone and handed back to you.
 - Phone numbers, emails, OTPs and card numbers are masked before anything is sent.
 - API key entered in the app and encrypted with the Android Keystore.

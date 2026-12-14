@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">Tip Tap</string>
-    <string name="accessibility_label">Tip Tap agent</string>
-    <string name="accessibility_description">Lets Tip Tap read prices and fill in details inside Uber, Ola, Rapido, Swiggy and Zomato, only when you ask it to. It never presses the final Book, Confirm or Pay button: you always do that yourself. Phone numbers, emails and codes are hidden before any screen text leaves your phone.</string>
+    <string name="app_name" translatable="false">LastTap</string>
+    <string name="accessibility_label">LastTap agent</string>
+    <string name="accessibility_description">Lets LastTap read prices and fill in details inside Uber, Ola, Rapido, Swiggy and Zomato, only when you ask it to. It never presses the final Book, Confirm or Pay button: you always do that yourself. Phone numbers, emails and codes are hidden before any screen text leaves your phone.</string>
 
     <!-- Floating bubble -->
-    <string name="overlay_checking">Tip Tap · checking %1$s…</string>
-    <string name="overlay_working">Tip Tap is working…</string>
-    <string name="overlay_preparing">Tip Tap · setting up %1$s…</string>
-    <string name="overlay_stop_description">Stop Tip Tap</string>
+    <string name="overlay_checking">LastTap · checking %1$s…</string>
+    <string name="overlay_working">LastTap is working…</string>
+    <string name="overlay_preparing">LastTap · setting up %1$s…</string>
+    <string name="overlay_stop_description">Stop LastTap</string>
     <string name="stop">Stop</string>
 
     <!-- Spoken -->
@@ -18,7 +18,7 @@
     <string name="say_ready">Ready on %1$s. Check the details and press the final button yourself.</string>
 
     <!-- Errors -->
-    <string name="error_service_off">Turn on the Tip Tap accessibility service first.</string>
+    <string name="error_service_off">Turn on the LastTap accessibility service first.</string>
     <string name="error_no_key">Add your Claude API key in Settings first.</string>
     <string name="error_nothing_found">I couldn\'t read any prices this time. Open the activity below to see what happened.</string>
     <string name="error_failed">Something went wrong: %1$s</string>
@@ -34,7 +34,7 @@
     <string name="privacy_footer">Phone numbers, emails and codes are hidden before anything leaves your phone.</string>
     <string name="setup_title">Two quick steps before your first deal</string>
     <string name="setup_key">Add your Claude API key</string>
-    <string name="setup_service">Turn on the Tip Tap accessibility service</string>
+    <string name="setup_service">Turn on the LastTap accessibility service</string>
     <string name="add">Add</string>
     <string name="turn_on">Turn on</string>
     <string name="speak">Speak</string>
@@ -56,7 +56,7 @@
     <string name="ready_body">Everything is filled in. Check the details there and press the final button yourself.</string>
     <string name="done">Done</string>
     <string name="try_again">Try again</string>
-    <string name="activity">What Tip Tap did (%1$d)</string>
+    <string name="activity">What LastTap did (%1$d)</string>
     <string name="hide">Hide</string>
     <string name="show">Show</string>
 
@@ -64,7 +64,7 @@
     <string name="back">Back</string>
     <string name="api_key">Claude API key</string>
     <string name="api_key_saved">A key is saved and encrypted on this phone.</string>
-    <string name="api_key_missing">No key yet. Tip Tap needs one to think.</string>
+    <string name="api_key_missing">No key yet. LastTap needs one to think.</string>
     <string name="api_key_label">Paste a new key</string>
     <string name="save">Save</string>
     <string name="remove">Remove</string>
@@ -82,11 +82,11 @@
     <string name="language_english" translatable="false">English</string>
     <string name="language_hindi" translatable="false">हिन्दी</string>
     <string name="accessibility">Accessibility service</string>
-    <string name="service_on">On. Tip Tap can see Uber, Ola, Rapido, Swiggy and Zomato, and nothing else.</string>
-    <string name="service_off">Off. Tip Tap can\'t open apps for you until it\'s on.</string>
+    <string name="service_on">On. LastTap can see Uber, Ola, Rapido, Swiggy and Zomato, and nothing else.</string>
+    <string name="service_off">Off. LastTap can\'t open apps for you until it\'s on.</string>
     <string name="open_accessibility">Open accessibility settings</string>
     <string name="about">About</string>
-    <string name="about_body">Tip Tap is free, open-source software (MIT). It works inside your own signed-in apps and never pays for you.</string>
+    <string name="about_body">LastTap is free, open-source software (MIT). It works inside your own signed-in apps and never pays for you.</string>
     <string name="source_code">Source code on GitHub</string>
     <string name="version">Version %1$s</string>
 </resources>

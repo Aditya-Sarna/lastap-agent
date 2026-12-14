@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.TipTap" parent="Theme.AppCompat.DayNight.NoActionBar">
+    <style name="Theme.LastTap" parent="Theme.AppCompat.DayNight.NoActionBar">
         <item name="colorPrimary">@color/brand</item>
     </style>
 </resources>

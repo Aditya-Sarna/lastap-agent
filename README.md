@@ -1,10 +1,10 @@
 <div align="center">
 
-# Tip Tap
+# LastTap
 
-**Say what you want. Tip Tap checks every app, finds the cheapest deal and fills it all in.<br>You only press the last button.**
+**Say what you want. LastTap checks every app, finds the cheapest deal and fills it all in.<br>You only press the last button.**
 
-[![CI](https://github.com/Aditya-Sarna/tiptap-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/Aditya-Sarna/tiptap-agent/actions/workflows/ci.yml)
+[![CI](https://github.com/Aditya-Sarna/lastap-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/Aditya-Sarna/lastap-agent/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 ![Android 8+](https://img.shields.io/badge/Android-8%2B-3DDC84?logo=android&logoColor=white)
 ![Languages](https://img.shields.io/badge/speaks-English%20%7C%20हिन्दी-orange)
@@ -13,7 +13,7 @@
 
 > 🗣️ *"Cheapest cab to the airport"*
 >
-> Tip Tap opens **Uber**, **Ola** and **Rapido** one after another, reads the real fares in your own accounts,
+> LastTap opens **Uber**, **Ola** and **Rapido** one after another, reads the real fares in your own accounts,
 > and says: *"Cheapest is Rapido Auto, 142 rupees. Shall I set it up?"*
 >
 > 🗣️ *"Yes"*
@@ -25,16 +25,16 @@ Same for food: *"Order a paneer biryani"* compares the **final cart total** on S
 ## Why
 
 Saving ₹50 on a ride means opening three apps and typing the same address three times. Most people don't bother,
-and people who find phones hard, like many parents and grandparents, can't. Tip Tap does the tapping, in English or Hindi,
+and people who find phones hard, like many parents and grandparents, can't. LastTap does the tapping, in English or Hindi,
 and leaves the one decision that matters to you.
 
 ## What makes it different
 
 | | |
 |---|---|
-| 🛑 **It never pays** | Every tap passes through [`SafetyGuard`](app/src/main/java/club/tiptap/agent/core/SafetyGuard.kt), which blocks Book, Confirm, Request, Pay and Place-order buttons in code, whatever the AI says. The phone checks again before it taps. |
-| 🔒 **Private by default** | Phone numbers, emails, OTPs and card numbers are [masked on the phone](app/src/main/java/club/tiptap/agent/core/Redactor.kt) before any screen text is sent. Login, OTP and captcha screens are detected without the AI and handed back to you. |
-| 👀 **Always visible** | While Tip Tap works, a bubble floats over the other apps: *"Tip Tap · checking Ola… Stop"*. One tap takes control back. |
+| 🛑 **It never pays** | Every tap passes through [`SafetyGuard`](app/src/main/java/club/lasttap/agent/core/SafetyGuard.kt), which blocks Book, Confirm, Request, Pay and Place-order buttons in code, whatever the AI says. The phone checks again before it taps. |
+| 🔒 **Private by default** | Phone numbers, emails, OTPs and card numbers are [masked on the phone](app/src/main/java/club/lasttap/agent/core/Redactor.kt) before any screen text is sent. Login, OTP and captcha screens are detected without the AI and handed back to you. |
+| 👀 **Always visible** | While LastTap works, a bubble floats over the other apps: *"LastTap · checking Ola… Stop"*. One tap takes control back. |
 | 🎯 **Real prices** | It works inside your own signed-in apps, so it sees surge pricing, your offers and your saved places, not a scraped estimate. |
 | 🇮🇳 **Speaks your language** | Voice in and out, English and हिन्दी, with "haan" accepted as yes. |
 | 🔑 **Your key, encrypted** | Bring your own Claude API key. It is encrypted with the Android Keystore and excluded from backups. |
@@ -59,7 +59,7 @@ The agent sees each screen as a numbered list of elements, e.g. `[7] button "Aut
 Read [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the full design.
 
 ```
-app/src/main/java/club/tiptap/agent/
+app/src/main/java/club/lasttap/agent/
 ├── core/     Pure Kotlin, no Android: agent loop, safety, privacy, prompts, orchestration (unit-tested)
 ├── llm/      Claude Messages API brain (prompt caching, refusal fallback)
 ├── device/   Accessibility service, screen reading, taps, floating Stop bubble
@@ -70,10 +70,10 @@ app/src/main/java/club/tiptap/agent/
 
 ## Try it
 
-**Install:** download the latest APK from [Releases](https://github.com/Aditya-Sarna/tiptap-agent/releases) (Android 8 or newer).
+**Install:** download the latest APK from [Releases](https://github.com/Aditya-Sarna/lastap-agent/releases) (Android 8 or newer).
 
-1. Open Tip Tap → **Settings** → paste a [Claude API key](https://console.anthropic.com/).
-2. Tap **Turn on** to enable the Tip Tap accessibility service.
+1. Open LastTap → **Settings** → paste a [Claude API key](https://console.anthropic.com/).
+2. Tap **Turn on** to enable the LastTap accessibility service.
 3. Make sure you're signed in to the apps you want compared.
 4. Tap the mic and say *"cheapest cab to the railway station"*.
 
@@ -85,7 +85,7 @@ app/src/main/java/club/tiptap/agent/
 
 ## Status
 
-Tip Tap is an early **v0.2** prototype. The core logic is unit-tested, and every push is built and tested in CI. It has not yet been
+LastTap is an early **v0.2** prototype. The core logic is unit-tested, and every push is built and tested in CI. It has not yet been
 tested widely on real phones and app versions, and the apps it drives change their screens often. Expect it to
 get lost sometimes. When it does, the activity log in the app shows exactly what it tried.
 
@@ -97,17 +97,17 @@ get lost sometimes. When it does, the activity log in the app shows exactly what
 | Voice in/out, English and Hindi | More Indian languages |
 | Login / OTP / captcha hand-off, privacy masking | Tested on a wide range of phones |
 
-See the [open issues](https://github.com/Aditya-Sarna/tiptap-agent/issues) for the full roadmap.
+See the [open issues](https://github.com/Aditya-Sarna/lastap-agent/issues) for the full roadmap.
 
 ## Contributing
 
 Contributions are very welcome, especially testing on your phone and reporting what broke.
-Start with [CONTRIBUTING.md](CONTRIBUTING.md) and the [`good first issue`](https://github.com/Aditya-Sarna/tiptap-agent/labels/good%20first%20issue) label.
+Start with [CONTRIBUTING.md](CONTRIBUTING.md) and the [`good first issue`](https://github.com/Aditya-Sarna/lastap-agent/labels/good%20first%20issue) label.
 
 ## Responsible use
 
-Tip Tap acts for you, in your own accounts, and you always make the final decision. Some apps' terms restrict automated use.
-Tip Tap is a personal assistant, not a scraper: use it on your own accounts, at a human pace, at your own judgement.
+LastTap acts for you, in your own accounts, and you always make the final decision. Some apps' terms restrict automated use.
+LastTap is a personal assistant, not a scraper: use it on your own accounts, at a human pace, at your own judgement.
 See [PRIVACY.md](PRIVACY.md) for exactly what leaves your phone, and [SECURITY.md](SECURITY.md) to report a problem.
 
 ## License

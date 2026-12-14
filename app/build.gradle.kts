@@ -5,11 +5,11 @@ plugins {
 }
 
 android {
-    namespace = "club.tiptap.agent"
+    namespace = "club.lasttap.agent"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "club.tiptap.agent"
+        applicationId = "club.lasttap.agent"
         minSdk = 26
         targetSdk = 35
         versionCode = 2

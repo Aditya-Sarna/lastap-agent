@@ -1,6 +1,6 @@
-# Contributing to Tip Tap
+# Contributing to LastTap
 
-Thanks for helping. The single most useful thing right now is **running Tip Tap on your own phone and telling us
+Thanks for helping. The single most useful thing right now is **running LastTap on your own phone and telling us
 what broke**: every phone and app version is a little different.
 
 ## Set up
@@ -9,7 +9,7 @@ what broke**: every phone and app version is a little different.
 2. Clone and open the project. Let Gradle sync.
 3. Run the tests: `./gradlew testDebugUnitTest` (no phone needed).
 4. Run the app on an Android 8+ phone with at least one of Uber, Ola, Rapido, Swiggy or Zomato signed in.
-5. In Tip Tap: **Settings** → paste your Claude API key, then turn on the accessibility service.
+5. In LastTap: **Settings** → paste your Claude API key, then turn on the accessibility service.
 
 ## Where things are
 
@@ -44,4 +44,4 @@ which app versions, what you asked). Maintainers aim to review within three work
 
 ## Good first issues
 
-Look for the [`good first issue`](https://github.com/Aditya-Sarna/tiptap-agent/labels/good%20first%20issue) label.
+Look for the [`good first issue`](https://github.com/Aditya-Sarna/lastap-agent/labels/good%20first%20issue) label.

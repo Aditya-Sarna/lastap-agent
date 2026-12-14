@@ -1,5 +1,5 @@
 blank_issues_enabled: false
 contact_links:
   - name: Report a security or safety problem privately
-    url: https://github.com/Aditya-Sarna/tiptap-agent/security/advisories/new
-    about: For anything that could make Tip Tap spend money, leak data or act without the user. Please don't open a public issue.
+    url: https://github.com/Aditya-Sarna/lastap-agent/security/advisories/new
+    about: For anything that could make LastTap spend money, leak data or act without the user. Please don't open a public issue.

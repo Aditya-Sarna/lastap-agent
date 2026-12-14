@@ -1,19 +1,19 @@
 name: Bug report
-description: Tip Tap did something wrong or got stuck
+description: LastTap did something wrong or got stuck
 labels: [bug]
 body:
   - type: textarea
     id: what
     attributes:
       label: What happened?
-      description: What did you ask, what did Tip Tap do, and what did you expect?
+      description: What did you ask, what did LastTap do, and what did you expect?
     validations:
       required: true
   - type: textarea
     id: log
     attributes:
       label: Activity log
-      description: Copy the "What Tip Tap did" list from the app. Remove any personal details first.
+      description: Copy the "What LastTap did" list from the app. Remove any personal details first.
       render: text
   - type: input
     id: phone
@@ -30,5 +30,5 @@ body:
   - type: input
     id: version
     attributes:
-      label: Tip Tap version
+      label: LastTap version
       description: Settings → About

@@ -1,6 +1,6 @@
 # Privacy
 
-Tip Tap has no servers and no accounts. Here is everything it does with your data.
+LastTap has no servers and no accounts. Here is everything it does with your data.
 
 ## What stays on your phone
 
@@ -10,7 +10,7 @@ Tip Tap has no servers and no accounts. Here is everything it does with your dat
 
 ## What is sent, and where
 
-While a task runs, and only then, Tip Tap sends to the **Claude API** (Anthropic):
+While a task runs, and only then, LastTap sends to the **Claude API** (Anthropic):
 
 - your request, e.g. "cheapest cab to the airport";
 - the text labels on screen in the app being checked, e.g. `[7] button "Auto ₹142"`.
@@ -20,7 +20,7 @@ Addresses you ask for (like "airport") and places shown on screen are sent, beca
 
 Nothing is sent to anyone else. See [Anthropic's privacy policy](https://www.anthropic.com/legal/privacy) for how the API handles data.
 
-## What Tip Tap can see
+## What LastTap can see
 
 The accessibility service is limited in its configuration to **Uber, Ola, Rapido, Swiggy and Zomato**. Android does not
 give it the screens of any other app.

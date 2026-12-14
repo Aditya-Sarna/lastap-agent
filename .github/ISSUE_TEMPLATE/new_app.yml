@@ -1,5 +1,5 @@
 name: Support a new app
-description: Ask for Tip Tap to compare prices in another app
+description: Ask for LastTap to compare prices in another app
 labels: [new-app]
 body:
   - type: input
@@ -19,4 +19,4 @@ body:
     id: why
     attributes:
       label: Why it matters
-      description: Where is it popular? Is it often cheaper than the apps Tip Tap already checks?
+      description: Where is it popular? Is it often cheaper than the apps LastTap already checks?

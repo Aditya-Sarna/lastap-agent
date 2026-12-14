@@ -20,7 +20,7 @@
     </queries>
 
     <application
-        android:name=".TipTapApp"
+        android:name=".LastTapApp"
         android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
@@ -28,7 +28,7 @@
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher"
         android:supportsRtl="true"
-        android:theme="@style/Theme.TipTap">
+        android:theme="@style/Theme.LastTap">
 
         <activity
             android:name=".ui.MainActivity"

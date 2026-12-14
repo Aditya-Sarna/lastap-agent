@@ -4,7 +4,7 @@
 
 ## How I tested it
 
-<!-- Unit tests? On which phone, Android version and app versions? What did you ask Tip Tap to do? -->
+<!-- Unit tests? On which phone, Android version and app versions? What did you ask LastTap to do? -->
 
 ## Checklist
 
