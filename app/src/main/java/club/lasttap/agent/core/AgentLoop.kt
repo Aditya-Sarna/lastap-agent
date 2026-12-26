@@ -98,10 +98,11 @@ class AgentLoop(
             "tap" -> {
                 val id = call.int("id") ?: return error(call, "tap needs an id.")
                 val element = screen.byId(id) ?: return error(call, "No element [$id] on the current screen.")
+                if (element.windowId != screen.elements.first().windowId) return error(call, "[$id] is behind another window.")
                 if (SafetyGuard.blocks(element)) {
                     return ToolResult(
                         call.id,
-                        "$BLOCKED [$id] \"${element.label}\" looks like a book, confirm or pay button. LastTap never presses it; " +
+                        "$BLOCKED [$id] looks like a book, confirm or pay button. LastTap never presses it; " +
                             "the user does. If everything else is ready, call finish with status ready_for_payment.",
                         isError = true,
                     )
@@ -137,7 +138,7 @@ class AgentLoop(
     )
 
     private fun describe(call: ToolCall, screen: Screen): String = when (call.name) {
-        "tap" -> "tap \"${call.int("id")?.let { screen.byId(it)?.label }.orEmpty().take(40)}\""
+        "tap" -> "tap \"${Redactor.redact(call.int("id")?.let { screen.byId(it)?.label }.orEmpty()).take(40)}\""
         "type_text" -> "type \"${Redactor.redact(call.string("text").orEmpty())}\""
         "scroll" -> "scroll ${call.string("direction")}"
         "press_back" -> "back"
