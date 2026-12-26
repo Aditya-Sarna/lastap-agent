@@ -6,6 +6,61 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class AgentLoopTest {
+    @Test
+    fun `only the front window can dismiss a popup with duplicate labels`() = runTest {
+        val close = Element(0, "button", "Close", canTap = true, windowId = 9)
+        val behind = close.copy(id = 1, canTap = false, windowId = 4)
+        val popup = Screen(RAPIDO.packageName, listOf(close, behind))
+        val device = FakeDevice(mutableListOf(popup, popup, screen("Where to?")))
+        val brain = ScriptedBrain(listOf(listOf(call("tap", "id" to 1)), listOf(call("tap", "id" to 0))))
+
+        AgentLoop(device, brain).run(RAPIDO, "close the popup")
+
+        assertTrue(brain.received[1].single().isError)
+        assertEquals(listOf(Action.Tap(0)), device.actions)
+        assertTrue(brain.received[2].single().text.contains("Where to?"))
+    }
+
+    @Test
+    fun `a covered payment button does not prompt a payment handoff`() = runTest {
+        val close = Element(0, "button", "Close", canTap = true, windowId = 9)
+        val pay = Element(1, "button", "Pay now", windowId = 4)
+        val device = FakeDevice(mutableListOf(Screen(RAPIDO.packageName, listOf(close, pay))))
+        val brain = ScriptedBrain(listOf(listOf(call("tap", "id" to 1))))
+
+        AgentLoop(device, brain).run(RAPIDO, "close the popup")
+
+        val reply = brain.received[1].single()
+        assertTrue(reply.isError && "behind" in reply.text)
+        assertTrue(device.actions.isEmpty())
+    }
+
+    @Test
+    fun `a front label without a click action can still reach the device`() = runTest {
+        val label = Element(0, "text", "Close", canTap = false, windowId = 9)
+        val device = FakeDevice(mutableListOf(Screen(RAPIDO.packageName, listOf(label))))
+        val brain = ScriptedBrain(listOf(listOf(call("tap", "id" to 0))))
+
+        AgentLoop(device, brain).run(RAPIDO, "close the popup")
+
+        assertEquals(listOf(Action.Tap(0)), device.actions)
+    }
+
+    @Test
+    fun `blocked dialog taps never echo a private label to the model`() = runTest {
+        val pay = Element(0, "text", "a@example.com", canTap = true, tapTargetText = "Pay now", windowId = 9)
+        val device = FakeDevice(mutableListOf(Screen(RAPIDO.packageName, listOf(pay))))
+        val brain = ScriptedBrain(listOf(listOf(call("tap", "id" to 0))))
+        val log = mutableListOf<String>()
+
+        AgentLoop(device, brain, log = log::add).run(RAPIDO, "close the popup")
+
+        val reply = brain.received[1].single()
+        assertTrue(reply.text.startsWith(AgentLoop.BLOCKED))
+        assertTrue("a@example.com" !in reply.text)
+        assertTrue(log.none { "a@example.com" in it })
+        assertTrue(device.actions.isEmpty())
+    }
 
     @Test
     fun `collects options and finishes`() = runTest {
