@@ -6,6 +6,7 @@ object Prompts {
     val SYSTEM = """
         You operate an Android app on the user's phone through its accessibility tree, on the user's behalf.
         Each screen arrives as a numbered list: [id] kind "label" (tap, type, scroll).
+        Windows are listed front to back. Act only in the front window. Leave system dialogs to the user.
         Use only ids from the latest screen; ids change after every action.
 
         Rules:

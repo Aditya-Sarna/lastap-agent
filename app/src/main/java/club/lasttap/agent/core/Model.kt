@@ -38,13 +38,16 @@ data class Element(
     val canScroll: Boolean = false,
     /** All text of the clickable element a tap would actually hit. Used by [SafetyGuard]. */
     val tapTargetText: String = label,
+    val windowId: Int? = null,
 )
 
-data class Screen(val packageName: String?, val elements: List<Element>) {
+data class Screen(val packageName: String?, val elements: List<Element>, val systemDialog: Boolean = false) {
     fun byId(id: Int): Element? = elements.firstOrNull { it.id == id }
 
     /** Cheap fingerprint to notice that an action changed nothing. */
-    val signature: Int get() = elements.joinToString("\u0001") { it.label }.hashCode()
+    val signature: Int get() = elements.joinToString("\u0001", prefix = systemDialog.toString()) {
+        "${it.windowId}:${it.label}"
+    }.hashCode()
 
     val allText: String get() = elements.joinToString(" ") { it.label }
 

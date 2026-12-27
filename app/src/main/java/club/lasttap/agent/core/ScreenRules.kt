@@ -13,27 +13,36 @@ object ScreenRules {
     private val login = Regex("""(?i)\b(log ?in|sign ?in|sign up|enter (your )?(mobile|phone) number|continue with (google|phone|email))\b""")
 
     fun blocker(screen: Screen): Blocker? {
-        val text = screen.allText
+        val groups = screen.elements.groupBy { it.windowId }.values
+        return groups.firstNotNullOfOrNull { blocker(it) }
+    }
+
+    private fun blocker(elements: List<Element>): Blocker? {
+        val text = elements.joinToString(" ") { it.label }
         return when {
             captcha.containsMatchIn(text) -> Blocker.CAPTCHA
             otp.containsMatchIn(text) -> Blocker.OTP
             // A login *link* on a normal screen is fine; a login screen has a text field and few elements.
-            login.containsMatchIn(text) && screen.elements.any { it.canType } && screen.elements.size < 40 -> Blocker.LOGIN
+            login.containsMatchIn(text) && elements.any { it.canType } && elements.size < 40 -> Blocker.LOGIN
             else -> null
         }
     }
 
     /** `[7] button "Auto ₹142" (tap)` per element, with personal data masked. */
     fun format(screen: Screen): String {
+        if (screen.systemDialog) return "A system dialog is open."
         if (screen.elements.isEmpty()) return "(nothing readable on screen yet)"
+        var window: Int? = null
         val lines = screen.elements.joinToString("\n") { e ->
+            val heading = if (window != e.windowId) "Window ${e.windowId}:\n" else ""
+            window = e.windowId
             val acts = buildList {
                 if (e.canTap) add("tap")
                 if (e.canType) add("type")
                 if (e.canScroll) add("scroll")
             }
             val suffix = if (acts.isEmpty()) "" else " (${acts.joinToString()})"
-            "[${e.id}] ${e.kind} \"${Redactor.redact(e.label)}\"$suffix"
+            "$heading[${e.id}] ${e.kind} \"${Redactor.redact(e.label)}\"$suffix"
         }
         return "app: ${screen.packageName ?: "unknown"}\n$lines"
     }
