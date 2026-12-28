@@ -18,8 +18,9 @@ android {
 
     buildTypes {
         release {
-            // The Anthropic SDK uses reflection (Jackson); keep minification off until rules are written.
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+
             // Preview releases are signed with the debug key so anyone can sideload them.
             signingConfig = signingConfigs.getByName("debug")
         }
