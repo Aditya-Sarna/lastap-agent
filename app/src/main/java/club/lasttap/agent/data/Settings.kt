@@ -8,6 +8,8 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import club.lasttap.agent.llm.ClaudeModel
+import club.lasttap.agent.llm.GeminiModel
+import club.lasttap.agent.llm.LlmProvider
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -25,40 +27,59 @@ enum class Language(val tag: String, val speechTag: String) {
 }
 
 data class UserSettings(
+    val provider: LlmProvider = LlmProvider.CLAUDE,
+    /** Whether a key is saved for the chosen [provider]. */
     val hasApiKey: Boolean = false,
     val model: ClaudeModel = ClaudeModel.BEST,
+    val geminiModel: GeminiModel = GeminiModel.FASTEST,
     val language: Language = Language.ENGLISH,
 )
 
 /**
- * User settings. The API key is encrypted with a key that never leaves the Android Keystore,
- * so it is unreadable even from a backup or a rooted copy of the app's files.
+ * User settings. The API keys are encrypted with a key that never leaves the Android Keystore,
+ * so they are unreadable even from a backup or a rooted copy of the app's files.
  */
 class Settings(private val context: Context) {
-    private val apiKeyPref = stringPreferencesKey("api_key_encrypted")
+    private val providerPref = stringPreferencesKey("provider")
     private val modelPref = stringPreferencesKey("model")
+    private val geminiModelPref = stringPreferencesKey("gemini_model")
     private val languagePref = stringPreferencesKey("language")
 
     val flow: Flow<UserSettings> = context.store.data.map { p ->
+        val provider = p[providerPref]?.let { runCatching { LlmProvider.valueOf(it) }.getOrNull() } ?: LlmProvider.CLAUDE
         UserSettings(
-            hasApiKey = !p[apiKeyPref].isNullOrEmpty(),
+            provider = provider,
+            hasApiKey = !p[apiKeyPref(provider)].isNullOrEmpty(),
             model = p[modelPref]?.let { runCatching { ClaudeModel.valueOf(it) }.getOrNull() } ?: ClaudeModel.BEST,
+            geminiModel = p[geminiModelPref]?.let { runCatching { GeminiModel.valueOf(it) }.getOrNull() } ?: GeminiModel.FASTEST,
             language = p[languagePref]?.let { runCatching { Language.valueOf(it) }.getOrNull() } ?: Language.ENGLISH,
         )
     }
 
     suspend fun current(): UserSettings = flow.first()
 
-    suspend fun apiKey(): String? =
-        context.store.data.first()[apiKeyPref]?.let { runCatching { KeyCipher.decrypt(it) }.getOrNull() }
+    private fun apiKeyPref(provider: LlmProvider) = stringPreferencesKey(
+        when (provider) {
+            LlmProvider.CLAUDE -> "api_key_encrypted"
+            LlmProvider.GEMINI -> "gemini_api_key_encrypted"
+        }
+    )
 
-    suspend fun setApiKey(key: String) {
+    suspend fun apiKey(provider: LlmProvider): String? =
+        context.store.data.first()[apiKeyPref(provider)]?.let { runCatching { KeyCipher.decrypt(it) }.getOrNull() }
+
+    suspend fun setApiKey(provider: LlmProvider, key: String) {
+        val pref = apiKeyPref(provider)
         context.store.edit { p ->
-            if (key.isBlank()) p.remove(apiKeyPref) else p[apiKeyPref] = KeyCipher.encrypt(key.trim())
+            if (key.isBlank()) p.remove(pref) else p[pref] = KeyCipher.encrypt(key.trim())
         }
     }
 
+    suspend fun setProvider(provider: LlmProvider) = context.store.edit { it[providerPref] = provider.name }
+
     suspend fun setModel(model: ClaudeModel) = context.store.edit { it[modelPref] = model.name }
+
+    suspend fun setGeminiModel(model: GeminiModel) = context.store.edit { it[geminiModelPref] = model.name }
 
     suspend fun setLanguage(language: Language) = context.store.edit { it[languagePref] = language.name }
 }

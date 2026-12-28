@@ -2,14 +2,17 @@ package club.lasttap.agent.device
 
 import android.accessibilityservice.AccessibilityService
 import android.accessibilityservice.GestureDescription
+import android.accessibilityservice.InputMethod
 import android.content.Intent
 import android.graphics.Path
 import android.graphics.Rect
+import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityWindowInfo
+import androidx.annotation.RequiresApi
 import club.lasttap.agent.LastTapApp
 import club.lasttap.agent.core.Action
 import club.lasttap.agent.core.ActionResult
@@ -48,6 +51,10 @@ class AgentAccessibilityService : AccessibilityService() {
         private const val MAX_LABEL = 90
         private const val QUIET_MS = 450L
         private const val MAX_WAIT_MS = 4_000L
+        private const val MAX_TYPED = 1_000
+
+        /** Rapido draws its own drop box: only its description says that it takes text. Never match the pickup box. */
+        private val drawnField = Regex("""(?i)\bdrop location input field\b""")
     }
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
@@ -123,7 +130,7 @@ class AgentAccessibilityService : AccessibilityService() {
 
             when (action) {
                 is Action.Tap -> tap(expected.current(action.id) ?: return@withContext stale())
-                is Action.TypeText -> type(expected.current(action.id)?.node ?: return@withContext stale(), action.text)
+                is Action.TypeText -> type(expected.current(action.id) ?: return@withContext stale(), action.text)
                 is Action.Scroll -> scroll(root, action.down)
                 Action.Back ->
                     if (performGlobalAction(GLOBAL_ACTION_BACK)) ActionResult.Ok("Pressed back.")
@@ -196,7 +203,7 @@ class AgentAccessibilityService : AccessibilityService() {
                     kind = node.className?.toString()?.substringAfterLast('.')?.lowercase() ?: "view",
                     label = label,
                     canTap = clickable != null,
-                    canType = front && node.isEditable,
+                    canType = front && (node.isEditable || isDrawnField(label)),
                     canScroll = front && node.isScrollable,
                     tapTargetText = clickable?.let { fullText(it) } ?: label,
                     windowId = node.windowId,
@@ -284,18 +291,24 @@ class AgentAccessibilityService : AccessibilityService() {
         if (leafAt(root, x, y) != node) return stale()
         if (!saved.refresh() || r != Rect().also { node.getBoundsInScreen(it) }) return stale()
         checkTap(saved)?.let { return it }
+        if (isCovered(node.windowId, x, y)) return stale()
+        return if (dispatchTap(r)) ActionResult.Ok("Sent tap [${saved.element.id}].")
+        else ActionResult.Failed("Could not tap that element.")
+    }
+
+    /** True if another window, such as the keyboard, is in front of this point. */
+    private fun isCovered(windowId: Int, x: Int, y: Int): Boolean {
         val all = windows
-        if (frontRoot(node.windowId, all) == null) return stale()
-        for (window in all) {
-            if (window.id == node.windowId) break
-            if (Rect().also { window.getBoundsInScreen(it) }.contains(x, y)) return stale()
-        }
+        if (frontRoot(windowId, all) == null) return true
+        return all.takeWhile { it.id != windowId }.any { w -> Rect().also { w.getBoundsInScreen(it) }.contains(x, y) }
+    }
+
+    private fun dispatchTap(r: Rect): Boolean {
         val path = Path().apply { moveTo(r.exactCenterX(), r.exactCenterY()) }
         val gesture = GestureDescription.Builder()
             .addStroke(GestureDescription.StrokeDescription(path, 0, 60))
             .build()
-        return if (dispatchGesture(gesture, null, null)) ActionResult.Ok("Sent tap [${saved.element.id}].")
-        else ActionResult.Failed("Could not tap that element.")
+        return dispatchGesture(gesture, null, null)
     }
 
     // Reject overlapping siblings instead of guessing which view would receive the touch.
@@ -318,8 +331,15 @@ class AgentAccessibilityService : AccessibilityService() {
         return null
     }
 
-    private fun type(node: AccessibilityNodeInfo, value: String): ActionResult {
-        if (!node.isEditable) return stale()
+    private suspend fun type(saved: Target, value: String): ActionResult {
+        val node = saved.node
+        if (!node.isEditable) {
+            // The cursor may still be in the pickup box: move it here first, or the pickup would be overwritten.
+            if (!isDrawnField(saved.element.label) || !tapDrawnField(saved)) return stale()
+            waitForQuiet()
+            if (!saved.refresh() || frontRoot(node.windowId) == null || !typeWithKeyboard(label(node), value)) return stale()
+            return ActionResult.Ok("Typed with the keyboard.")
+        }
         node.performAction(AccessibilityNodeInfo.ACTION_FOCUS)
         if (frontRoot(node.windowId) == null) return stale()
         val args = Bundle().apply {
@@ -327,6 +347,50 @@ class AgentAccessibilityService : AccessibilityService() {
         }
         return if (node.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, args)) ActionResult.Ok("Typed.")
         else ActionResult.Failed("Could not type into the field.")
+    }
+
+    /**
+     * The keyboard's connection to a drawn field, or null if it isn't typing into that field. Such a field doesn't
+     * report focus, so compare texts: the keyboard must be in an empty field, or in one whose text is part of this [label].
+     */
+    @RequiresApi(Build.VERSION_CODES.TIRAMISU)
+    private fun keyboardIn(label: String): InputMethod.AccessibilityInputConnection? {
+        if (!drawnField.containsMatchIn(label)) return null
+        val keyboard = inputMethod?.takeIf { it.currentInputStarted } ?: return null
+        val connection = keyboard.currentInputConnection ?: return null
+        if (keyboard.currentInputEditorInfo?.packageName != targetPackage) return null
+        val text = connection.getSurroundingText(MAX_TYPED, MAX_TYPED, 0)?.text ?: return null
+        return connection.takeIf { label.contains(text.toString().trim()) }
+    }
+
+    private fun isDrawnField(label: String): Boolean =
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && drawnField.containsMatchIn(label) &&
+            inputMethod?.currentInputStarted == true
+
+    /** Puts the cursor in a drawn field, unless anything that reacts to taps, or a payment button, is at that point. */
+    private fun tapDrawnField(saved: Target): Boolean {
+        val r = saved.bounds
+        val root = frontRoot(saved.node.windowId) ?: return false
+        if (r.isEmpty || r != Rect().also { saved.node.getBoundsInScreen(it) }) return false
+        if (hasButtonAt(root, r.centerX(), r.centerY()) || isCovered(saved.node.windowId, r.centerX(), r.centerY())) return false
+        return dispatchTap(r)
+    }
+
+    private fun hasButtonAt(node: AccessibilityNodeInfo, x: Int, y: Int): Boolean {
+        if (!node.isVisibleToUser) return false
+        val here = Rect().also { node.getBoundsInScreen(it) }.contains(x, y)
+        if (here && (node.isClickable || SafetyGuard.isForbidden(label(node)))) return true
+        return (0 until node.childCount).any { i -> node.getChild(i)?.let { hasButtonAt(it, x, y) } == true }
+    }
+
+    /** Replaces the text of a drawn field the way a keyboard would (Android 13 and newer). */
+    private fun typeWithKeyboard(label: String, value: String): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return false
+        // Use the connection that was checked: it goes dead, instead of moving along, if another field takes over.
+        val connection = keyboardIn(label) ?: return false
+        connection.deleteSurroundingText(MAX_TYPED, MAX_TYPED)
+        connection.commitText(value, 1, null)
+        return true
     }
 
     private fun scroll(root: AccessibilityNodeInfo, down: Boolean): ActionResult {

@@ -15,7 +15,7 @@
     <string name="say_ready">%1$s पर सब तैयार है। जानकारी जाँच लें और आख़िरी बटन ख़ुद दबाएँ।</string>
 
     <string name="error_service_off">पहले LastTap की accessibility सेवा चालू करें।</string>
-    <string name="error_no_key">पहले Settings में अपनी Claude API key डालें।</string>
+    <string name="error_no_key">पहले Settings में अपनी API key डालें।</string>
     <string name="error_nothing_found">इस बार कोई दाम नहीं पढ़ पाया। क्या हुआ, यह नीचे गतिविधि में देखें।</string>
     <string name="error_failed">कुछ गड़बड़ हो गई: %1$s</string>
     <string name="did_not_hear">सुनाई नहीं दिया। माइक दबाकर फिर कोशिश करें।</string>
@@ -28,7 +28,7 @@
     <string name="find_cheapest">सबसे सस्ता ढूँढें</string>
     <string name="privacy_footer">फ़ोन से कुछ भी बाहर जाने से पहले फ़ोन नंबर, ईमेल और कोड छिपा दिए जाते हैं।</string>
     <string name="setup_title">पहली डील से पहले दो छोटे क़दम</string>
-    <string name="setup_key">अपनी Claude API key डालें</string>
+    <string name="setup_key">अपनी API key डालें</string>
     <string name="setup_service">LastTap की accessibility सेवा चालू करें</string>
     <string name="add">डालें</string>
     <string name="turn_on">चालू करें</string>
@@ -56,15 +56,19 @@
     <string name="show">दिखाएँ</string>
 
     <string name="back">वापस</string>
-    <string name="api_key">Claude API key</string>
+    <string name="provider">AI सेवा</string>
+    <string name="provider_claude_body">Anthropic की ओर से। मॉडल नीचे चुनें।</string>
+    <string name="provider_gemini_body">Google की ओर से। मॉडल नीचे चुनें। मुफ़्त key से भी चलता है, लेकिन तब भेजी गई जानकारी Google अपने प्रोडक्ट सुधारने में इस्तेमाल कर सकता है और लोग उसे पढ़ सकते हैं।</string>
+    <string name="api_key">%1$s API key</string>
     <string name="api_key_saved">एक key इस फ़ोन पर एन्क्रिप्ट करके रखी है।</string>
     <string name="api_key_missing">अभी कोई key नहीं है। LastTap को सोचने के लिए इसकी ज़रूरत है।</string>
     <string name="api_key_label">नई key चिपकाएँ</string>
     <string name="save">सेव करें</string>
     <string name="remove">हटाएँ</string>
     <string name="saved">सेव हो गई</string>
-    <string name="get_key">Claude Console से key लें</string>
-    <string name="api_key_note">Key को Android Keystore से एन्क्रिप्ट किया जाता है और सिर्फ़ Claude API से बात करने में इस्तेमाल होती है। यह कहीं और नहीं भेजी जाती।</string>
+    <string name="get_key_claude">Claude Console से key लें</string>
+    <string name="get_key_gemini">Google AI Studio से key लें</string>
+    <string name="api_key_note">Key को Android Keystore से एन्क्रिप्ट किया जाता है और सिर्फ़ %1$s API से बात करने में इस्तेमाल होती है। यह कहीं और नहीं भेजी जाती।</string>
     <string name="model">मॉडल</string>
     <string name="model_best">सबसे अच्छा</string>
     <string name="model_best_body">Claude Opus 5.5. अनजानी स्क्रीन पर सबसे भरोसेमंद।</string>
@@ -72,6 +76,9 @@
     <string name="model_balanced_body">Claude Sonnet 5.5. तेज़ और सस्ता, फिर भी सावधान।</string>
     <string name="model_fastest">सबसे तेज़</string>
     <string name="model_fastest_body">Claude Haiku 5.5. सबसे तेज़ और सस्ता; कभी-कभी भटक सकता है।</string>
+    <string name="gemini_fastest_body">Gemini 3.5 Flash-Lite. सबसे तेज़; कभी-कभी भटक सकता है।</string>
+    <string name="gemini_smarter">ज़्यादा समझदार</string>
+    <string name="gemini_smarter_body">Gemini Helium. अनजानी स्क्रीन पर बेहतर, लेकिन धीमा, और मुफ़्त key पर काफ़ी रुकना पड़ सकता है।</string>
     <string name="language">भाषा</string>
     <string name="accessibility">Accessibility सेवा</string>
     <string name="service_on">चालू। LastTap सिर्फ़ Uber, Ola, Rapido, Swiggy और Zomato देख सकता है, और कुछ नहीं।</string>

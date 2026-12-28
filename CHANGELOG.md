@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Google Gemini as a second AI provider: pick it in Settings, with its own encrypted API key.
+- Typing works in Rapido's drop location box on Android 13 and newer.
+
 ## 0.2.0: first preview
 
 - Rebuilt around a pure-Kotlin core with unit tests for the agent loop, safety guard, privacy masking and request parsing.

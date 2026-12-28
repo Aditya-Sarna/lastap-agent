@@ -19,7 +19,7 @@
 
     <!-- Errors -->
     <string name="error_service_off">Turn on the LastTap accessibility service first.</string>
-    <string name="error_no_key">Add your Claude API key in Settings first.</string>
+    <string name="error_no_key">Add your API key in Settings first.</string>
     <string name="error_nothing_found">I couldn\'t read any prices this time. Open the activity below to see what happened.</string>
     <string name="error_failed">Something went wrong: %1$s</string>
     <string name="did_not_hear">Didn\'t catch that. Tap the mic and try again.</string>
@@ -33,7 +33,7 @@
     <string name="find_cheapest">Find the cheapest</string>
     <string name="privacy_footer">Phone numbers, emails and codes are hidden before anything leaves your phone.</string>
     <string name="setup_title">Two quick steps before your first deal</string>
-    <string name="setup_key">Add your Claude API key</string>
+    <string name="setup_key">Add your API key</string>
     <string name="setup_service">Turn on the LastTap accessibility service</string>
     <string name="add">Add</string>
     <string name="turn_on">Turn on</string>
@@ -62,15 +62,21 @@
 
     <!-- Settings -->
     <string name="back">Back</string>
-    <string name="api_key">Claude API key</string>
+    <string name="provider">AI provider</string>
+    <string name="provider_claude" translatable="false">Claude</string>
+    <string name="provider_claude_body">By Anthropic. Pick the model below.</string>
+    <string name="provider_gemini" translatable="false">Gemini</string>
+    <string name="provider_gemini_body">By Google. Pick the model below. Works with a free key, but then Google may use what is sent to improve its products, and people may review it.</string>
+    <string name="api_key">%1$s API key</string>
     <string name="api_key_saved">A key is saved and encrypted on this phone.</string>
     <string name="api_key_missing">No key yet. LastTap needs one to think.</string>
     <string name="api_key_label">Paste a new key</string>
     <string name="save">Save</string>
     <string name="remove">Remove</string>
     <string name="saved">Saved</string>
-    <string name="get_key">Get a key from the Claude Console</string>
-    <string name="api_key_note">The key is encrypted with the Android Keystore and only used to talk to the Claude API. It is never sent anywhere else.</string>
+    <string name="get_key_claude">Get a key from the Claude Console</string>
+    <string name="get_key_gemini">Get a key from Google AI Studio</string>
+    <string name="api_key_note">The key is encrypted with the Android Keystore and only used to talk to the %1$s API. It is never sent anywhere else.</string>
     <string name="model">Model</string>
     <string name="model_best">Best</string>
     <string name="model_best_body">Claude Opus 5.5. Most reliable in unfamiliar screens.</string>
@@ -78,6 +84,9 @@
     <string name="model_balanced_body">Claude Sonnet 5.5. Faster and cheaper, still careful.</string>
     <string name="model_fastest">Fastest</string>
     <string name="model_fastest_body">Claude Haiku 5.5. Quickest and cheapest; may get lost more often.</string>
+    <string name="gemini_fastest_body">Gemini 3.5 Flash-Lite. Quickest; may get lost more often.</string>
+    <string name="gemini_smarter">Smarter</string>
+    <string name="gemini_smarter_body">Gemini Helium. Better in unfamiliar screens, but slower, and free keys may wait a lot.</string>
     <string name="language">Language</string>
     <string name="language_english" translatable="false">English</string>
     <string name="language_hindi" translatable="false">हिन्दी</string>

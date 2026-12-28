@@ -37,7 +37,7 @@ and leaves the one decision that matters to you.
 | 👀 **Always visible** | While LastTap works, a bubble floats over the other apps: *"LastTap · checking Ola… Stop"*. One tap takes control back. |
 | 🎯 **Real prices** | It works inside your own signed-in apps, so it sees surge pricing, your offers and your saved places, not a scraped estimate. |
 | 🇮🇳 **Speaks your language** | Voice in and out, English and हिन्दी, with "haan" accepted as yes. |
-| 🔑 **Your key, encrypted** | Bring your own Claude API key. It is encrypted with the Android Keystore and excluded from backups. |
+| 🔑 **Your key, encrypted** | Bring your own Claude or Gemini API key. It is encrypted with the Android Keystore and excluded from backups. |
 
 ## How it works
 
@@ -45,7 +45,7 @@ and leaves the one decision that matters to you.
 flowchart LR
     V["🎤 Voice / text"] --> O["DealOrchestrator"]
     O -->|for each app| L["AgentLoop"]
-    L -->|screen, masked| B["Claude"]
+    L -->|screen, masked| B["Claude or Gemini"]
     B -->|tap / type / scroll| G{"SafetyGuard"}
     G -->|allowed| D["Accessibility service"]
     G -->|book / pay| X["Blocked"]
@@ -61,9 +61,9 @@ Read [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the full design.
 ```
 app/src/main/java/club/lasttap/agent/
 ├── core/     Pure Kotlin, no Android: agent loop, safety, privacy, prompts, orchestration (unit-tested)
-├── llm/      Claude Messages API brain (prompt caching, refusal fallback)
+├── llm/      Claude and Gemini brains behind one interface
 ├── device/   Accessibility service, screen reading, taps, floating Stop bubble
-├── data/     Settings with Keystore-encrypted API key
+├── data/     Settings with Keystore-encrypted API keys
 ├── voice/    Speech in, speech out
 └── ui/       Jetpack Compose screens, Material 3, English + Hindi
 ```
@@ -72,7 +72,8 @@ app/src/main/java/club/lasttap/agent/
 
 **Install:** download the latest APK from [Releases](https://github.com/Aditya-Sarna/lastap-agent/releases) (Android 8 or newer).
 
-1. Open LastTap → **Settings** → paste a [Claude API key](https://console.anthropic.com/).
+1. Open LastTap → **Settings** → pick Claude or Gemini and paste a [Claude](https://console.anthropic.com/) or
+   [Gemini](https://aistudio.google.com/apikey) API key.
 2. Tap **Turn on** to enable the LastTap accessibility service.
 3. Make sure you're signed in to the apps you want compared.
 4. Tap the mic and say *"cheapest cab to the railway station"*.
