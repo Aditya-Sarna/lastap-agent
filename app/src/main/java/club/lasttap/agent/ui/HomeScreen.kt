@@ -33,6 +33,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.Block
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
@@ -70,10 +71,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
@@ -434,10 +437,24 @@ private fun ErrorCard(state: DealState.Error, onRetry: () -> Unit, onFix: () -> 
 @Composable
 private fun ActivityLog(lines: List<String>) {
     var open by rememberSaveable { mutableStateOf(false) }
+    var copied by remember(lines.size) { mutableStateOf(false) }
+    val clipboard = LocalClipboardManager.current
     Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
         Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.activity, lines.size), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+                if (copied) {
+                    Text(stringResource(R.string.copied), style = MaterialTheme.typography.bodySmall)
+                }
+                IconButton(onClick = {
+                    clipboard.setText(AnnotatedString(lines.joinToString("\n")))
+                    copied = true
+                }) {
+                    Icon(
+                        Icons.Default.ContentCopy,
+                        contentDescription = stringResource(R.string.copy_log),
+                    )
+                }
                 IconButton(onClick = { open = !open }) {
                     Icon(
                         if (open) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
