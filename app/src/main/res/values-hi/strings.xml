@@ -54,6 +54,8 @@
     <string name="activity">LastTap ने क्या किया (%1$d)</string>
     <string name="hide">छिपाएँ</string>
     <string name="show">दिखाएँ</string>
+    <string name="copy_log">लॉग कॉपी करें</string>
+    <string name="copied">कॉपी हो गया</string>
 
     <string name="back">वापस</string>
     <string name="api_key">Claude API key</string>
