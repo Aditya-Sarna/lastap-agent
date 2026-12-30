@@ -308,25 +308,29 @@ class AgentAccessibilityService : AccessibilityService() {
         return dispatchGesture(gesture, null, null)
     }
 
-    // Reject overlapping siblings instead of guessing which view would receive the touch.
+    // Reject overlapping siblings instead of guessing which view would receive the touch. Only empty layers are ignored:
+    // Rapido keeps several over its whole home screen.
     private fun leafAt(root: AccessibilityNodeInfo, x: Int, y: Int): AccessibilityNodeInfo? {
         var node = root
         val bounds = Rect()
         while (node.packageName?.toString() == targetPackage && node.windowId == root.windowId) {
             if (SafetyGuard.isForbidden(label(node))) return null
             if (node.childCount == 0) return node
-            var hit: AccessibilityNodeInfo? = null
+            val hits = mutableListOf<AccessibilityNodeInfo>()
             for (i in 0 until node.childCount) {
                 val child = node.getChild(i) ?: return null
                 child.getBoundsInScreen(bounds)
-                if (!child.isVisibleToUser || !bounds.contains(x, y)) continue
-                if (hit != null) return null
-                hit = child
+                if (child.isVisibleToUser && bounds.contains(x, y)) hits += child
             }
-            node = hit ?: return null
+            node = hits.singleOrNull() ?: hits.singleOrNull { !isEmptyLayer(it) } ?: return null
         }
         return null
     }
+
+    /** True if neither this view nor anything inside it has text or reacts to the user. */
+    private fun isEmptyLayer(node: AccessibilityNodeInfo): Boolean =
+        label(node).isEmpty() && !node.isClickable && !node.isLongClickable && !node.isFocusable && !node.isEditable &&
+            !node.isScrollable && (0 until node.childCount).all { i -> node.getChild(i)?.let(::isEmptyLayer) == true }
 
     private suspend fun type(saved: Target, value: String): ActionResult {
         val node = saved.node
