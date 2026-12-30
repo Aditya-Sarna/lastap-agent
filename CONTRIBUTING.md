@@ -9,7 +9,7 @@ what broke**: every phone and app version is a little different.
 2. Clone and open the project. Let Gradle sync.
 3. Run the tests: `./gradlew testDebugUnitTest` (no phone needed).
 4. Run the app on an Android 8+ phone with at least one of Uber, Ola, Rapido, Swiggy or Zomato signed in.
-5. In LastTap: **Settings** → paste your Claude or Gemini API key, then turn on the accessibility service.
+5. In LastTap: **Settings** → pick Claude or Gemini and paste its API key, then turn on the accessibility service.
 
 ## Where things are
 

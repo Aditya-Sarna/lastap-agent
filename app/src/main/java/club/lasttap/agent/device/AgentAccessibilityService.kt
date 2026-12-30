@@ -52,9 +52,6 @@ class AgentAccessibilityService : AccessibilityService() {
         private const val QUIET_MS = 450L
         private const val MAX_WAIT_MS = 4_000L
         private const val MAX_TYPED = 1_000
-
-        /** Rapido draws its own drop box: only its description says that it takes text. Never match the pickup box. */
-        private val drawnField = Regex("""(?i)\bdrop location input field\b""")
     }
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
@@ -337,8 +334,12 @@ class AgentAccessibilityService : AccessibilityService() {
             // The cursor may still be in the pickup box: move it here first, or the pickup would be overwritten.
             if (!isDrawnField(saved.element.label) || !tapDrawnField(saved)) return stale()
             waitForQuiet()
-            if (!saved.refresh() || frontRoot(node.windowId) == null || !typeWithKeyboard(label(node), value)) return stale()
-            return ActionResult.Ok("Typed with the keyboard.")
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU || !saved.refresh()) return stale()
+            val root = frontRoot(node.windowId) ?: return stale()
+            // Keep the connection that was checked: it goes dead, instead of moving along, if another field takes over.
+            val connection = keyboardIn(label(node), pickupLabels(root)) ?: return stale()
+            return if (typeWithKeyboard(connection, value)) ActionResult.Ok("Typed with the keyboard.")
+            else ActionResult.Failed("Could not confirm the typed text. The field may be empty now. Read the new screen.")
         }
         node.performAction(AccessibilityNodeInfo.ACTION_FOCUS)
         if (frontRoot(node.windowId) == null) return stale()
@@ -350,21 +351,31 @@ class AgentAccessibilityService : AccessibilityService() {
     }
 
     /**
-     * The keyboard's connection to a drawn field, or null if it isn't typing into that field. Such a field doesn't
-     * report focus, so compare texts: the keyboard must be in an empty field, or in one whose text is part of this [label].
+     * The keyboard's connection to the drawn field with this [label], or null if it may be typing somewhere else.
+     * Such a field doesn't report focus, so [DrawnField.hasCursor] compares texts.
      */
     @RequiresApi(Build.VERSION_CODES.TIRAMISU)
-    private fun keyboardIn(label: String): InputMethod.AccessibilityInputConnection? {
-        if (!drawnField.containsMatchIn(label)) return null
+    private fun keyboardIn(label: String, pickups: List<String>): InputMethod.AccessibilityInputConnection? {
         val keyboard = inputMethod?.takeIf { it.currentInputStarted } ?: return null
         val connection = keyboard.currentInputConnection ?: return null
         if (keyboard.currentInputEditorInfo?.packageName != targetPackage) return null
-        val text = connection.getSurroundingText(MAX_TYPED, MAX_TYPED, 0)?.text ?: return null
-        return connection.takeIf { label.contains(text.toString().trim()) }
+        val text = textIn(connection) ?: return null
+        return connection.takeIf { DrawnField.hasCursor(text, label, pickups) }
+    }
+
+    @RequiresApi(Build.VERSION_CODES.TIRAMISU)
+    private fun textIn(connection: InputMethod.AccessibilityInputConnection): String? =
+        connection.getSurroundingText(MAX_TYPED, MAX_TYPED, 0)?.text?.toString()
+
+    /** The full descriptions of the pickup boxes on the screen. */
+    private fun pickupLabels(node: AccessibilityNodeInfo): List<String> {
+        if (!node.isVisibleToUser) return emptyList()
+        val own = node.contentDescription?.toString()?.takeIf { DrawnField.isPickup(it) }
+        return listOfNotNull(own) + (0 until node.childCount).flatMap { i -> node.getChild(i)?.let(::pickupLabels).orEmpty() }
     }
 
     private fun isDrawnField(label: String): Boolean =
-        Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && drawnField.containsMatchIn(label) &&
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && DrawnField.isDrop(label) &&
             inputMethod?.currentInputStarted == true
 
     /** Puts the cursor in a drawn field, unless anything that reacts to taps, or a payment button, is at that point. */
@@ -383,14 +394,19 @@ class AgentAccessibilityService : AccessibilityService() {
         return (0 until node.childCount).any { i -> node.getChild(i)?.let { hasButtonAt(it, x, y) } == true }
     }
 
-    /** Replaces the text of a drawn field the way a keyboard would (Android 13 and newer). */
-    private fun typeWithKeyboard(label: String, value: String): Boolean {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return false
-        // Use the connection that was checked: it goes dead, instead of moving along, if another field takes over.
-        val connection = keyboardIn(label) ?: return false
+    /** Replaces the text of a drawn field the way a keyboard would. True once the field holds exactly [value]. */
+    @RequiresApi(Build.VERSION_CODES.TIRAMISU)
+    private suspend fun typeWithKeyboard(connection: InputMethod.AccessibilityInputConnection, value: String): Boolean {
+        // An empty commit ends a half-typed word, which the delete would otherwise leave behind.
+        connection.commitText("", 1, null)
         connection.deleteSurroundingText(MAX_TYPED, MAX_TYPED)
         connection.commitText(value, 1, null)
-        return true
+        // These calls report nothing, so read the text back. The app may need a moment to show it.
+        repeat(5) {
+            if (textIn(connection)?.trim() == value.trim()) return true
+            delay(100)
+        }
+        return false
     }
 
     private fun scroll(root: AccessibilityNodeInfo, down: Boolean): ActionResult {
