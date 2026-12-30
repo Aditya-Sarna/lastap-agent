@@ -8,7 +8,7 @@ lifecycle = "2.8.7"
 coreKtx = "1.15.0"
 appcompat = "1.7.0"
 datastore = "1.1.1"
-anthropic = "3.8.0"
+anthropic = "3.17.0"
 desugar = "2.1.3"
 junit = "4.13.2"
 
