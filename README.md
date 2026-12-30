@@ -71,6 +71,14 @@ app/src/main/java/club/lasttap/agent/
 ## Try it
 
 **Install:** download the latest APK from [Releases](https://github.com/Aditya-Sarna/lastap-agent/releases) (Android 8 or newer).
+It is signed with the LastTap release key. The SHA-256 fingerprint of its certificate:
+
+```text
+<release key fingerprint, to be filled in before the merge>
+```
+
+[SECURITY.md](SECURITY.md#release-signature) shows how to check it. A build from before this key, or one you made yourself,
+has to be [uninstalled once](SECURITY.md#one-time-reinstall) first. That deletes the saved API key and settings.
 
 1. Open LastTap → **Settings** → pick Claude or Gemini and paste a [Claude](https://console.anthropic.com/) or
    [Gemini](https://aistudio.google.com/apikey) API key.
