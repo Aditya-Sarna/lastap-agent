@@ -10,7 +10,7 @@ data class ToolCall(val id: String, val name: String, val input: Map<String, Any
 
 data class ToolResult(val callId: String, val text: String, val isError: Boolean = false)
 
-/** The model that decides what to tap next. Implemented with Claude; scripted in tests. */
+/** The model that decides what to tap next. Implemented in `llm/`; scripted in tests. */
 interface Brain {
     fun start(system: String, tools: List<ToolSpec>, firstMessage: String): BrainSession
 }

@@ -97,4 +97,6 @@ dependencies {
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
+    // Android ships org.json, but unit tests only get empty stubs of it.
+    testImplementation(libs.json)
 }

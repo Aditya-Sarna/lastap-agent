@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Google Gemini as a second AI provider: pick it in Settings, with its own encrypted API key.
+- Typing works in Rapido's drop location box on Android 13 and newer.
 - Releases are signed with a release key instead of a debug key. If you already have LastTap, uninstall it once before you
   install this version. That deletes your API key and settings. See "Release signature" in SECURITY.md.
 

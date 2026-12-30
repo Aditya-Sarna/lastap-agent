@@ -6,6 +6,8 @@ import club.lasttap.agent.core.DealOrchestrator
 import club.lasttap.agent.data.Settings
 import club.lasttap.agent.device.AgentAccessibilityService
 import club.lasttap.agent.llm.ClaudeBrain
+import club.lasttap.agent.llm.GeminiBrain
+import club.lasttap.agent.llm.LlmProvider
 import club.lasttap.agent.voice.Speaker
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -35,7 +37,11 @@ class LastTapApp : Application() {
     }
 
     private suspend fun brain(): Brain? {
-        val key = settings.apiKey() ?: return null
-        return ClaudeBrain(key, settings.current().model)
+        val user = settings.current()
+        val key = settings.apiKey(user.provider) ?: return null
+        return when (user.provider) {
+            LlmProvider.CLAUDE -> ClaudeBrain(key, user.model)
+            LlmProvider.GEMINI -> GeminiBrain(key, user.geminiModel)
+        }
     }
 }

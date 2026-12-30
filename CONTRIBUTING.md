@@ -9,7 +9,7 @@ what broke**: every phone and app version is a little different.
 2. Clone and open the project. Let Gradle sync.
 3. Run the tests: `./gradlew testDebugUnitTest` (no phone needed).
 4. Run the app on an Android 8+ phone with at least one of Uber, Ola, Rapido, Swiggy or Zomato signed in.
-5. In LastTap: **Settings** → paste your Claude API key, then turn on the accessibility service.
+5. In LastTap: **Settings** → pick Claude or Gemini and paste its API key, then turn on the accessibility service.
 
 ## Where things are
 
@@ -21,6 +21,7 @@ what broke**: every phone and app version is a little different.
 | `core/Redactor.kt` | Masks personal data before it leaves the phone |
 | `core/Prompts.kt` | Everything the model is told |
 | `llm/ClaudeBrain.kt` | Claude API calls |
+| `llm/GeminiBrain.kt` | Gemini API calls |
 | `device/` | Accessibility service and floating bubble |
 | `ui/` | Compose screens |
 

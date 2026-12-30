@@ -4,7 +4,7 @@ LastTap is one Android app module split into layers. The rule is that **all deci
 plain Kotlin with no Android imports, so it can be tested on any machine in milliseconds.
 
 ```
-ui/ ──► core/DealOrchestrator ──► core/AgentLoop ──► core/Brain   ◄── llm/ClaudeBrain
+ui/ ──► core/DealOrchestrator ──► core/AgentLoop ──► core/Brain   ◄── llm/ClaudeBrain, llm/GeminiBrain
                                          │
                                          └─────────► core/Device  ◄── device/AgentAccessibilityService
 ```
@@ -53,6 +53,17 @@ tool-use loop:
 - server-side refusal fallback on the Opus and Sonnet models.
 
 The user picks Opus 5.5 (default), Sonnet 5.5 or Haiku 5.5 in Settings.
+
+[`GeminiBrain`](../app/src/main/java/club/lasttap/agent/llm/GeminiBrain.kt) is the second provider. It calls the Gemini
+`generateContent` API. The user picks Gemini 3.5 Flash-Lite (default) or Gemini Helium; both also work with a free key:
+
+- `thinkingLevel: minimal` for Flash-Lite and `low` for Helium, for the same reason as above;
+- function calling mode `ANY`, because the loop only understands tool calls;
+- the model's turns are sent back unchanged, because Gemini rejects a step whose thought signature is missing;
+- blocked prompts and answers become `BrainRefusedException`; there is no refusal fallback;
+- rate limits are waited out (at most 60 s at a time, three times), since free keys have a low per-minute limit.
+
+The provider is picked in Settings, and each provider has its own encrypted key.
 
 ## Testing
 
