@@ -20,11 +20,52 @@ jobs:
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
 
-      - name: Test and build
-        run: ./gradlew testDebugUnitTest assembleRelease
+      # A secret that is not set is an empty string, not an error.
+      - name: Unpack the release key
+        env:
+          RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          RELEASE_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$RELEASE_KEYSTORE_BASE64" ] || [ -z "$RELEASE_KEYSTORE_PASSWORD" ]; then
+            echo "::error::Set the secrets RELEASE_KEYSTORE_BASE64 and RELEASE_KEYSTORE_PASSWORD, see docs/RELEASING.md"
+            exit 1
+          fi
+          base64 -d <<< "$RELEASE_KEYSTORE_BASE64" > "$RUNNER_TEMP/release.keystore"
+
+      - name: Test
+        run: ./gradlew testDebugUnitTest
+
+      - name: Build
+        env:
+          RELEASE_KEYSTORE_FILE: ${{ runner.temp }}/release.keystore
+          RELEASE_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+        run: ./gradlew assembleRelease
+
+      - name: Remove the release key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/release.keystore"
 
       - name: Name the APK
         run: cp app/build/outputs/apk/release/app-release.apk "lasttap-${GITHUB_REF_NAME}.apk"
+
+      # The fingerprint is read from the docs, so what they publish always matches the release.
+      - name: Check the signature
+        run: |
+          apksigner=("$ANDROID_HOME"/build-tools/*/apksigner)
+          certs=$("${apksigner[-1]}" verify --print-certs "lasttap-${GITHUB_REF_NAME}.apk")
+          echo "$certs"
+          if grep -q "CN=Android Debug" <<< "$certs"; then
+            echo "::error::The APK is signed with a debug key"
+            exit 1
+          fi
+          signed=$(sed -n 's/.*certificate SHA-256 digest: //p' <<< "$certs")
+          for doc in README.md SECURITY.md; do
+            published=$(grep -oE '[0-9a-f]{64}' "$doc" || echo none)
+            if [ "$signed" != "$published" ]; then
+              echo "::error::The APK is signed with $signed, the fingerprint in $doc is $published"
+              exit 1
+            fi
+          done
 
       - name: Publish GitHub release
         env:
