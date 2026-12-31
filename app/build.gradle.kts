@@ -4,6 +4,13 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
+// The release workflow sets both, see docs/RELEASING.md. A secret that is not set arrives as an empty string.
+val releaseKeystore = System.getenv("RELEASE_KEYSTORE_FILE").orEmpty()
+val releaseKeystorePassword = System.getenv("RELEASE_KEYSTORE_PASSWORD").orEmpty()
+require(releaseKeystore.isEmpty() == releaseKeystorePassword.isEmpty()) {
+    "Set both RELEASE_KEYSTORE_FILE and RELEASE_KEYSTORE_PASSWORD, or neither."
+}
+
 android {
     namespace = "club.lasttap.agent"
     compileSdk = 35
@@ -16,13 +23,25 @@ android {
         versionName = "0.2.0"
     }
 
+    signingConfigs {
+        if (releaseKeystore.isNotEmpty()) {
+            create("release") {
+                storeFile = file(releaseKeystore)
+                storePassword = releaseKeystorePassword
+                keyAlias = "lasttap"
+                // A PKCS12 keystore has one password for the store and the key.
+                keyPassword = releaseKeystorePassword
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
 
-            // Preview releases are signed with the debug key so anyone can sideload them.
-            signingConfig = signingConfigs.getByName("debug")
+            // Without the release key, a local release build is signed with your debug key.
+            signingConfig = signingConfigs.getByName(if (releaseKeystore.isEmpty()) "debug" else "release")
         }
     }
 

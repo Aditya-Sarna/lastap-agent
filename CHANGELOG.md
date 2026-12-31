@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Releases are signed with a release key instead of a debug key. If you already have LastTap, uninstall it once before you
+  install this version. That deletes your API key and settings. See "Release signature" in SECURITY.md.
+
 ## 0.2.0: first preview
 
 - Rebuilt around a pure-Kotlin core with unit tests for the agent loop, safety guard, privacy masking and request parsing.
