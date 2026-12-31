@@ -37,8 +37,9 @@ android {
 
     buildTypes {
         release {
-            // The Anthropic SDK uses reflection (Jackson); keep minification off until rules are written.
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+
             // Without the release key, a local release build is signed with your debug key.
             signingConfig = signingConfigs.getByName(if (releaseKeystore.isEmpty()) "debug" else "release")
         }
